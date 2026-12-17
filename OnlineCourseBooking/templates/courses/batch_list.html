@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Upcoming batches | CourseBook{% endblock %}
+{% block content %}
+<div class="page-heading"><p class="eyebrow">BATCH SCHEDULE</p><h1>Upcoming batches</h1><p>Check start dates, timings, seat availability and admission status.</p></div>
+{% if user.is_authenticated %}<form method="get" class="filters">
+  <div><label for="q">Search batches</label><input id="q" name="q" value="{{ query }}" placeholder="Course or batch name"></div>
+  <div><label for="course">Course</label><select id="course" name="course"><option value="">All courses</option>{% for course in courses %}<option value="{{ course.pk }}" {% if selected_course == course.pk|stringformat:"s" %}selected{% endif %}>{{ course.name }}</option>{% endfor %}</select></div>
+  <button class="btn" type="submit">Search</button><a href="{% url 'batch_list' %}">Reset</a>
+</form>{% endif %}
+{% if not user.is_authenticated %}<div class="notice">Register for a free account or <a href="{% url 'login' %}?next={% url 'batch_list' %}">log in</a> to apply for admission.</div>{% endif %}
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Batch</th><th>Dates</th><th>Timing</th><th>Fee</th><th>Seats remaining</th><th>Status</th><th>Admission</th></tr></thead>
+  <tbody>
+  {% for batch in batches %}
+    <tr>
+      <td><strong>{{ batch.course.name }}</strong><br><small>{{ batch.name }}</small></td>
+      <td>{{ batch.start_date|date:"d M Y" }}<br><small>to {{ batch.end_date|date:"d M Y" }}</small></td>
+      <td>{{ batch.timing }}</td><td>₹{{ batch.course.fees }}</td><td>{{ batch.seats_remaining }} / {{ batch.seats }}</td>
+      <td><span class="status {{ batch.status }}">{{ batch.get_status_display }}</span></td>
+      <td>
+        {% if student %}
+          {% if batch.pk in applied %}<a href="{% url 'dashboard' %}">View application</a>
+          {% elif batch.can_apply %}
+            <form method="post" action="{% url 'apply' batch.pk %}" data-confirm="Submit your admission application for this batch?">{% csrf_token %}<button class="btn small" type="submit">Apply</button></form>
+          {% else %}<span class="muted">Unavailable</span>{% endif %}
+        {% elif not user.is_authenticated and batch.can_apply %}<a class="btn secondary small" href="{% url 'register' %}">Register</a>
+        {% else %}<span class="muted">—</span>{% endif %}
+      </td>
+    </tr>
+  {% empty %}<tr><td colspan="7">No matching upcoming batches.</td></tr>{% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}CourseBook | Find your next course{% endblock %}
+{% block content %}
+<section class="hero">
+  <div>
+    <p class="eyebrow">ONLINE COURSE BOOKING</p>
+    <h1>Take the next step<br>in your learning.</h1>
+    <p class="hero-copy">Discover programming and technology courses, explore upcoming batches, and apply for admission through one convenient dashboard.</p>
+    <div class="actions">
+      <a class="btn" href="{% url 'course_list' %}">Explore courses →</a>
+      {% if not user.is_authenticated %}<a class="btn secondary" href="{% url 'register' %}">Register for free</a>
+      {% elif not user.is_staff %}<a class="btn secondary" href="{% url 'dashboard' %}">My dashboard</a>{% endif %}
+    </div>
+  </div>
+  <div class="hero-stats">
+    <div><strong>{{ course_count }}</strong><span>Available courses</span></div>
+    <div><strong>{{ batch_count }}</strong><span>Upcoming batches</span></div>
+    <div><strong>Free</strong><span>Student registration</span></div>
+  </div>
+</section>
+<section class="section">
+  <div class="section-head"><h2>Explore courses</h2><a href="{% url 'course_list' %}">All courses →</a></div>
+  <div class="grid">
+    {% for course in courses %}
+      <article class="course-card">
+        <span class="category">{{ course.category.name }}</span>
+        <h3>{{ course.name }}</h3>
+        <p>{{ course.description|truncatewords:22 }}</p>
+        <div class="course-meta"><span>{{ course.duration_weeks }} weeks</span><strong>₹{{ course.fees }}</strong></div>
+        <a class="btn secondary full" href="{% url 'batch_list' %}?course={{ course.pk }}">View batches</a>
+      </article>
+    {% empty %}<div class="empty">Courses will appear after the owner adds them.</div>{% endfor %}
+  </div>
+</section>
+<section class="section">
+  <div class="section-head"><h2>Upcoming batches</h2><a href="{% url 'batch_list' %}">All batches →</a></div>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Course</th><th>Starts</th><th>Timing</th><th>Status</th></tr></thead>
+    <tbody>{% for batch in batches %}
+      <tr><td><strong>{{ batch.course.name }}</strong><br><small>{{ batch.name }}</small></td><td>{{ batch.start_date|date:"d M Y" }}</td><td>{{ batch.timing }}</td><td><span class="status {{ batch.status }}">{{ batch.get_status_display }}</span></td></tr>
+    {% empty %}<tr><td colspan="4">No upcoming batches yet.</td></tr>{% endfor %}</tbody>
+  </table></div>
+</section>
+{% endblock %}

@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Register | CourseBook{% endblock %}
+{% block content %}
+<div class="form-card wide">
+  <h1>Create your account</h1><p>Free registration for students and professionals.</p>
+  <form method="post" class="stack-form">{% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit" class="btn full">Register</button>
+  </form>
+  <p class="form-bottom">Already registered? <a href="{% url 'login' %}">Log in</a>.</p>
+</div>
+{% endblock %}

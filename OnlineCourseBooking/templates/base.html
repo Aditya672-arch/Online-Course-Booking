@@ -1,0 +1,42 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}CourseBook{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+<header class="site-header">
+  <nav class="nav container" aria-label="Main navigation">
+    <a class="brand" href="{% url 'home' %}"><span class="brand-mark">C</span> CourseBook</a>
+    <div class="nav-links">
+      <a href="{% url 'course_list' %}">Courses</a>
+      <a href="{% url 'batch_list' %}">Upcoming batches</a>
+      {% if user.is_authenticated %}
+        {% if user.is_staff %}
+          <a href="{% url 'admin:index' %}">Owner admin</a>
+        {% else %}
+          <a href="{% url 'dashboard' %}">Dashboard</a>
+          <a href="{% url 'profile' %}">Profile</a>
+        {% endif %}
+        <a href="{% url 'password_change' %}">Password</a>
+        <form action="{% url 'logout' %}" method="post">{% csrf_token %}<button class="btn small secondary">Log out</button></form>
+      {% else %}
+        <a href="{% url 'login' %}">Log in</a>
+        <a class="btn small" href="{% url 'register' %}">Create account</a>
+      {% endif %}
+    </div>
+  </nav>
+</header>
+<main class="container main">
+  {% for message in messages %}
+    <div role="status" class="notice {{ message.tags }}">{{ message }}</div>
+  {% endfor %}
+  {% block content %}{% endblock %}
+</main>
+<footer class="footer"><div class="container">CourseBook · Online Course Booking Management System</div></footer>
+  <script src="{% static 'js/app.js' %}" defer></script>
+</body>
+</html>

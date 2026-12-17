@@ -1,0 +1,5 @@
+DB_NAME = "coursebookingdb"
+DB_USER = "course_app"
+DB_PASSWORD = "NEW_PASSWORD"
+DB_HOST = "127.0.0.1"
+DB_PORT = "3306"

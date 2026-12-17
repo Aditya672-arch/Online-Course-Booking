@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Dashboard | CourseBook{% endblock %}
+{% block content %}
+<div class="page-heading"><p class="eyebrow">STUDENT DASHBOARD</p><h1>Welcome, {{ user.first_name|default:user.username }}</h1><p>Manage your applications and check your admission decisions.</p><div class="actions"><a class="btn" href="{% url 'batch_list' %}">Browse upcoming batches</a><a class="btn secondary" href="{% url 'profile' %}">Edit profile</a></div></div>
+<div class="stats"><div><span>Total applications</span><strong>{{ total }}</strong></div><div><span>Pending</span><strong>{{ pending }}</strong></div><div><span>Approved</span><strong>{{ approved }}</strong></div></div>
+<section class="section">
+<h2>My applications</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Course / batch</th><th>Starts</th><th>Applied on</th><th>Admission status</th><th>Owner note</th></tr></thead>
+<tbody>{% for admission in admissions %}
+<tr><td><strong>{{ admission.batch.course.name }}</strong><br><small>{{ admission.batch.name }}</small></td><td>{{ admission.batch.start_date|date:"d M Y" }}</td><td>{{ admission.applied_at|date:"d M Y" }}</td><td><span class="status {{ admission.status }}">{{ admission.get_status_display }}</span></td><td>{{ admission.owner_note|default:"—" }}</td></tr>
+{% empty %}<tr><td colspan="5">You haven't applied for any batches yet.</td></tr>{% endfor %}</tbody>
+</table></div>
+</section>
+{% endblock %}

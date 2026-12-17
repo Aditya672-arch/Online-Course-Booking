@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Courses | CourseBook{% endblock %}
+{% block content %}
+<div class="page-heading"><p class="eyebrow">COURSE CATALOGUE</p><h1>Find your course</h1><p>Browse available courses and choose a batch that fits your schedule.</p></div>
+{% if user.is_authenticated %}<form method="get" class="filters">
+  <div><label for="q">Search courses</label><input id="q" name="q" value="{{ query }}" placeholder="Python, Django, Java..."></div>
+  <div><label for="category">Category</label><select name="category" id="category"><option value="">All categories</option>{% for item in categories %}<option value="{{ item.pk }}" {% if selected_category == item.pk|stringformat:"s" %}selected{% endif %}>{{ item.name }}</option>{% endfor %}</select></div>
+  <button class="btn" type="submit">Search</button><a class="reset" href="{% url 'course_list' %}">Reset</a>
+</form>{% endif %}
+<div class="grid">
+{% for course in courses %}
+  <article class="course-card">
+    <span class="category">{{ course.category.name }}</span>
+    <h3>{{ course.name }}</h3><p>{{ course.description }}</p>
+    <div class="course-meta"><span>{{ course.duration_weeks }} weeks</span><strong>₹{{ course.fees }}</strong></div>
+    <a class="btn secondary full" href="{% url 'batch_list' %}?course={{ course.pk }}">View batches</a>
+  </article>
+{% empty %}<div class="empty">No matching courses found.</div>{% endfor %}
+</div>
+{% endblock %}
